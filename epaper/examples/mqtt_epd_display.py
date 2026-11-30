@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 import logging
 logging.basicConfig(level=logging.DEBUG)
 
-READS_PER_DISPLAY = 5
+READS_PER_DISPLAY = 60
 
 HOST = "192.168.100.13"
 PORT = 20183
