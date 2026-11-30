@@ -3,7 +3,6 @@ import time
 from gpiozero import LED
 from SGP30 import SGP30
 from SHT31 import SHT31
-from epaper.examples.epd_3in0g_test import Screen
 from mqtt import MQTTClient
 import json
 
@@ -18,7 +17,6 @@ red = LED(19)
 
 if __name__ == "__main__":
     try:
-        screen = Screen()
         green.on()
         red.on()
         reading_count = 0
@@ -65,14 +63,6 @@ if __name__ == "__main__":
                 green.on()
                 red.off()
 
-            if reading_count % 3000 == 0:
-                data = {
-                    "eCO2": eco2,
-                    "TVOC": tvoc,
-                    "temp": celsius,
-                    "humidity": humidity
-                }
-                screen.draw(data)
 
             reading_count = reading_count + 1
 
