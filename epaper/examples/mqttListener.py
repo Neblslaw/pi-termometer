@@ -6,6 +6,7 @@ TOPIC = "team2/building/conference_room_1/air"
 
 
 def process_temperature(topic: str, payload: str) -> None:
+    """Custom method executed whenever a new message arrives."""
     print(f"Running handler for {topic} -> Value: {payload}")
 
 
@@ -27,7 +28,7 @@ client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.on_connect = on_connect
 client.on_message = on_message
 
-client.connect(BROKER, PORT, keepalive=60)
+client.connect(HOST, PORT, keepalive=60)
 
 # Blocks the main thread and continuously listens for messages
 client.loop_forever()
