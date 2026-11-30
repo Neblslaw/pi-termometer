@@ -80,16 +80,6 @@ class Screen:
 
 try:
     screen = Screen()
-    data = {
-        "eCO2": 1000,
-        "TVOC": 1234,
-        "temp": 15,
-        "humidity": 97
-    }
-    screen.draw(data)
-
-    time.sleep(30)
-
     screen.exit()
 
 except IOError as e:
