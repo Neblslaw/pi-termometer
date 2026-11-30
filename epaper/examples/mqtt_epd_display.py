@@ -4,13 +4,13 @@ import sys
 import os
 import paho.mqtt.client as mqtt
 
-from waveshare_epd import epd3in0g
-from PIL import Image, ImageDraw, ImageFont
-
 picdir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'pic')
 libdir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'lib')
 if os.path.exists(libdir):
     sys.path.append(libdir)
+
+from waveshare_epd import epd3in0g
+from PIL import Image, ImageDraw, ImageFont
 
 import logging
 logging.basicConfig(level=logging.DEBUG)
