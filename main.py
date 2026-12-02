@@ -8,20 +8,16 @@ import json
 
 import smbus2
 
-# Pobranie szyny I2C (domyślna dla większości modeli Raspberry Pi)
-bus = smbus2.SMBus(1)
-green = LED(26)
-red = LED(19)
-
 if __name__ == "__main__":
+    # Pobranie szyny I2C (domyślna dla większości modeli Raspberry Pi)
+    bus = smbus2.SMBus(1)
+    green = LED(26)
+    red = LED(19)
+
     green.on()
     red.on()
     reading_count = 0
-    print("Łączenie do broakera mqtt")
     client = MQTTClient()
-
-    # Pobranie szyny I2C (domyślna dla większości modeli Raspberry Pi)
-    bus = smbus2.SMBus(1)
 
 
     print("Inicjalizacja czujników...")
@@ -37,12 +33,14 @@ if __name__ == "__main__":
 
     while True:
         next_reading = time.time() + 1
+        # Odczyt z czujników
         eco2, tvoc = sgp30.read_data()
         print(f"eCO2: {eco2} ppm | TVOC: {tvoc} ppb")
 
         celsius, humidity = sht31.read_data()
         print(f"temp: {celsius} C | humidity: {humidity} %")
 
+        # Co 15 odczyt jest publikowany przez mqtt
         if reading_count % 15 == 0:
             data = {
                 "eCO2": eco2,
@@ -53,6 +51,7 @@ if __name__ == "__main__":
 
             client.publish("team2/building/conference_room_1/air", json.dumps(data))
 
+        # Led syganlizujący złe warunki
         if eco2 >= 1000:
             green.off()
             red.on()
@@ -60,10 +59,8 @@ if __name__ == "__main__":
             green.on()
             red.off()
 
-        # Calculate how much time is left until the next reading
+        # Czujnik potrzebuje odczytu dokładnie co 1s. Obliczany jest czas pozostały po pobraniu danych.
         sleep_time = next_reading - time.time()
-
-        # Sleep only if we haven't already passed the target time
         if sleep_time > 0:
             time.sleep(sleep_time)
 

@@ -10,5 +10,6 @@ def generate_crc(data):
                 crc = crc << 1
     return crc & 0xFF
 
+# sprawdzenie sumy kontrolnej dla odczytów z czujników SGP30 oraz SHT31
 def is_crc_valid(data):
     return generate_crc(data[:2]) == data[2]

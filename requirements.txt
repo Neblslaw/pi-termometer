@@ -1,0 +1,1 @@
+paho-mqtt smbus2 gpiozero pillow

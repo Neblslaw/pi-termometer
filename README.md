@@ -1,21 +1,16 @@
 
-## 1. Connect to the Raspberry Pi (from your PC)
-
 ```bash
-ssh pi@<raspberry-pi-ip>
-# copy password when prompted
-```
-
-## 2. Copy the project to the Pi (from your PC)
-
-```bash
-scp -r . pi@<raspberry-pi-ip>:~/mikulska
-```
-
-```bash
-cd ~/Desktop/mikulska
+cd ~/Desktop
+git clone https://github.com/Neblslaw/pi-termometer.git
+cd pi-termometer
 python3 -m venv --system-site-packages venv
 source venv/bin/activate
-pip install paho-mqtt smbus2 gpiozero pillow
+pip install -r requirements.txt
 python main.py
+```
+
+```bash
+cd ~/Desktop/pi-termometer/epaper
+source venv/bin/activate
+python mqtt_edp_display.py
 ```

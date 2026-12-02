@@ -1,0 +1,1 @@
+Kod oraz pliki zawarte w folderach lib oraz pic został pobrany z oficjalnych przykładów producenta ekranu, traktowane są jak każda inna zależność kodu.

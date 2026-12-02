@@ -2,19 +2,24 @@
 # -*- coding:utf-8 -*-
 import sys
 import os
-from pydoc import text
+import paho.mqtt.client as mqtt
 
 picdir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'pic')
 libdir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'lib')
 if os.path.exists(libdir):
     sys.path.append(libdir)
 
-import logging
 from waveshare_epd import epd3in0g
-import time
 from PIL import Image, ImageDraw, ImageFont
 
+import logging
 logging.basicConfig(level=logging.DEBUG)
+
+READS_PER_DISPLAY = 60
+
+HOST = "192.168.100.13"
+PORT = 20183
+TOPIC = "team2/building/conference_room_1/air"
 
 
 class Screen:
@@ -23,6 +28,7 @@ class Screen:
         self.epd.init()
         self.epd.Clear()
         self.font = ImageFont.truetype(os.path.join(picdir, 'Font.ttc'), 24)
+        self.data_buffer = []
 
     def clear(self):
         self.epd.init()
@@ -33,9 +39,9 @@ class Screen:
         self.epd.Clear()
         self.epd.sleep()
 
+    # wyświetla wartości odczytane na ekranie w formie tabeli
     def draw(self, data):
         self.epd.init()
-        # Swap dimensions to draw along the 400px axis
         width, height = self.epd.height, self.epd.width
 
         Himage = Image.new('RGB', (width, height), self.epd.WHITE)
@@ -71,21 +77,49 @@ class Screen:
             draw.text((table_left + 10, text_y), label, font=self.font, fill=self.epd.BLACK)
             draw.text((col_split + 10, text_y), value, font=self.font, fill=self.epd.BLACK)
 
-        # Rotate back to native 168x400 (use 270 instead of 90 if upside-down)
         Himage = Himage.rotate(90, expand=True)
 
         self.epd.display(self.epd.getbuffer(Himage))
         self.epd.sleep()
 
 
+# zapisuje każdy odczyt, w przypadku gdy jest co READS_PER_DISPLAY (60) odczyt wyświetla go na ekranie
+def process_temperature(topic: str, payload: str) -> None:
+    import json
+    try:
+        value = json.loads(payload)
+        screen.data_buffer.append(value)
+        if len(screen.data_buffer) >= READS_PER_DISPLAY:
+            latest = screen.data_buffer[-1]
+            screen.draw(latest)
+            screen.data_buffer = []
+    except json.JSONDecodeError:
+        pass
+
+
+def on_connect(client, userdata, flags, reason_code, properties):
+    if reason_code == 0:
+        print("Connected to MQTT broker")
+        client.subscribe(TOPIC)
+    else:
+        print(f"Connection failed: {reason_code}")
+
+
+# funkcja wywoływana dla każdej wiadomości odebranej z serwera mqtt
+def on_message(client, userdata, msg):
+    payload = msg.payload.decode("utf-8")
+    process_temperature(msg.topic, payload)
+
+
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client.on_connect = on_connect
+client.on_message = on_message
+
+screen = Screen()
+
+client.connect(HOST, PORT, keepalive=60)
+
 try:
-    screen = Screen()
-    screen.exit()
-
-except IOError as e:
-    logging.info(e)
-
+    client.loop_forever()
 except KeyboardInterrupt:
-    logging.info("ctrl + c:")
-    epd3in0g.epdconfig.module_exit(cleanup=True)
-    exit()
+    screen.exit()
