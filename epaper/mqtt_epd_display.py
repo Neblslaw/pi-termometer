@@ -3,13 +3,7 @@
 import sys
 import os
 import paho.mqtt.client as mqtt
-
-picdir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'pic')
-libdir = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'lib')
-if os.path.exists(libdir):
-    sys.path.append(libdir)
-
-from waveshare_epd import epd3in0g
+from epaper import epd3in0g
 from PIL import Image, ImageDraw, ImageFont
 
 import logging
@@ -27,7 +21,7 @@ class Screen:
         self.epd = epd3in0g.EPD()
         self.epd.init()
         self.epd.Clear()
-        self.font = ImageFont.truetype(os.path.join(picdir, 'Font.ttc'), 24)
+        self.font = ImageFont.truetype('Font.ttc', 24)
         self.data_buffer = []
 
     def clear(self):

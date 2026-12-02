@@ -29,7 +29,7 @@
 #
 
 import logging
-from . import epdconfig
+from waveshare_epd import epdconfig
 
 import PIL
 from PIL import Image
