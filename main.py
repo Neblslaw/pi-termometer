@@ -51,6 +51,8 @@ if __name__ == "__main__":
 
             client.publish("team2/building/conference_room_1/air", json.dumps(data))
 
+        reading_count+=1
+
         # Led syganlizujący złe warunki
         if eco2 >= 1000:
             green.off()
