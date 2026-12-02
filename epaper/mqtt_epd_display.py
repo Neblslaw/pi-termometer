@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import logging
 logging.basicConfig(level=logging.DEBUG)
 
-READS_PER_DISPLAY = 60
+READS_PER_DISPLAY = 4
 
 HOST = "192.168.100.13"
 PORT = 20183
@@ -77,7 +77,7 @@ class Screen:
         self.epd.sleep()
 
 
-# zapisuje każdy odczyt, w przypadku gdy jest co READS_PER_DISPLAY (60) odczyt wyświetla go na ekranie
+# zapisuje każdy odczyt, w przypadku gdy jest co READS_PER_DISPLAY (4) odczyt wyświetla go na ekranie
 def process_temperature(topic: str, payload: str) -> None:
     import json
     try:
