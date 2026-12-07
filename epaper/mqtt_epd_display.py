@@ -1,12 +1,16 @@
 #!/usr/bin/python
 # -*- coding:utf-8 -*-
-import sys
-import os
+import json
+import logging
+
 import paho.mqtt.client as mqtt
-import epd3in0g
 from PIL import Image, ImageDraw, ImageFont
 
-import logging
+if __package__:
+    from . import epd3in0g
+else:
+    import epd3in0g
+
 logging.basicConfig(level=logging.DEBUG)
 
 READS_PER_DISPLAY = 4
@@ -79,7 +83,6 @@ class Screen:
 
 # zapisuje każdy odczyt, w przypadku gdy jest co READS_PER_DISPLAY (4) odczyt wyświetla go na ekranie
 def process_temperature(topic: str, payload: str) -> None:
-    import json
     try:
         value = json.loads(payload)
         screen.data_buffer.append(value)
