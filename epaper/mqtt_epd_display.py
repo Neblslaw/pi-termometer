@@ -3,7 +3,7 @@
 import sys
 import os
 import paho.mqtt.client as mqtt
-from epaper import epd3in0g
+import epd3in0g
 from PIL import Image, ImageDraw, ImageFont
 
 import logging
