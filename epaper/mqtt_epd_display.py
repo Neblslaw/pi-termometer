@@ -2,11 +2,16 @@
 # -*- coding:utf-8 -*-
 import json
 import logging
+import os
+import sys
 
 import paho.mqtt.client as mqtt
 from PIL import Image, ImageDraw, ImageFont
 
 if __package__:
+    _epaper_dir = os.path.dirname(os.path.realpath(__file__))
+    if _epaper_dir not in sys.path:
+        sys.path.append(_epaper_dir)
     from . import epd3in0g
 else:
     import epd3in0g
